@@ -1,0 +1,17 @@
+#cloud-config
+hostname: ${hostname}
+fqdn: ${fqdn}
+prefer_fqdn_over_hostname: true
+package_update: true
+package_upgrade: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg-agent
+  - gnupg
+  - jq
+  - mc
+  - net-tools
+  - software-properties-common
+  - iperf3
