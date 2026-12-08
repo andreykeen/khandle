@@ -15,13 +15,17 @@ DRY_RUN="false"
 RETURN_OUTPUT=""
 
 
-source lib/manifest.sh
-source lib/nodes.sh
-source lib/ssh.sh
-source lib/os.sh
-source lib/packages.sh
-source lib/kubernetes.sh
-source lib/cni.sh
+# Directory of this script, so that it can be run from any directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly SCRIPT_DIR
+
+source "${SCRIPT_DIR}/lib/manifest.sh"
+source "${SCRIPT_DIR}/lib/nodes.sh"
+source "${SCRIPT_DIR}/lib/ssh.sh"
+source "${SCRIPT_DIR}/lib/os.sh"
+source "${SCRIPT_DIR}/lib/packages.sh"
+source "${SCRIPT_DIR}/lib/kubernetes.sh"
+source "${SCRIPT_DIR}/lib/cni.sh"
 
 
 ##########################################

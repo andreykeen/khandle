@@ -20,5 +20,15 @@ module "cluster-1" {
       server_type             = "cpx22"
       private_network_primary = true
     },
+    {
+      name                    = "nd03"
+      server_type             = "cpx22"
+      private_network_primary = true
+    },
+    {
+      name                    = "nd04"
+      server_type             = "cpx22"
+      private_network_primary = true
+    },
   ]
 }
