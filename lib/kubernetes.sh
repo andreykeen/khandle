@@ -256,6 +256,23 @@ function kubernetes_kubeadm_control_plane_download_kubeconfig() {
 
 
 ##########################################
+# Ensure the main control plane node is initialised
+##########################################
+function kubernetes_ensure_main_node_initialised() {
+    local node="$1"
+    local hostname=$(yq ".hostname" <<< "${node}")
+    local control_plane_main_node=$(manifest_read_yaml "[.nodes[] | select(.control_plane == true)] | .[0]")
+    local main_hostname=$(yq ".hostname" <<< "${control_plane_main_node}")
+
+    run_commands_on_node "${control_plane_main_node}" "sudo test -f /etc/kubernetes/manifests/kube-apiserver.yaml && echo 'exists' || echo 'doesnotexist'"
+    if [[ "${RETURN_OUTPUT}" != "exists" ]]; then
+        print_status "error" "${hostname}: Main control plane node ${main_hostname} is not initialised. Apply it first (include it in --nodes or run without --nodes)"
+        exit 1
+    fi
+}
+
+
+##########################################
 # Join node to the control plane
 ##########################################
 function kubernetes_kubeadm_control_plane_join() {
@@ -267,6 +284,8 @@ function kubernetes_kubeadm_control_plane_join() {
         print_status "verbose" "${hostname}: The node is already joined to the control plane"
         return
     fi
+
+    kubernetes_ensure_main_node_initialised "${node}"
 
     local control_plane_main_node=$(manifest_read_yaml "[.nodes[] | select(.control_plane == true)] | .[0]")
     local apiserver_advertise_address=$(yq ".kubernetes.apiserver_advertise_address" <<< "${node}")
@@ -299,6 +318,8 @@ function kubernetes_kubeadm_worker_join() {
         print_status "verbose" "${hostname}: The node is already joined to the cluster"
         return
     fi
+
+    kubernetes_ensure_main_node_initialised "${node}"
 
     # Getting the join command from the control plane main node
     local control_plane_main_node=$(manifest_read_yaml "[.nodes[] | select(.control_plane == true)] | .[0]")

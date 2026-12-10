@@ -42,7 +42,7 @@ nodes:
 ### Control plane nodes
 ##########################################
   - hostname: fsn1-nd01.cxense.com
-    public_ip: 2.31.204.141
+    public_ip: 159.69.247.152
     private_ip: 10.0.0.2
     control_plane: true
     kubernetes:
@@ -64,7 +64,7 @@ nodes:
 ### Worker nodes
 ##########################################
   - hostname: fsn1-nd02.cxense.com
-    public_ip: 2.31.22.81
+    public_ip: 88.198.77.244
     private_ip: 10.0.0.3
     control_plane: false
     kubernetes:
@@ -79,7 +79,7 @@ nodes:
           - --node-ip=${nodes[1].public_ip}
 
   - hostname: fsn1-nd03.cxense.com
-    public_ip: 46.225.153.188
+    public_ip: 2.31.26.122
     private_ip: 10.0.0.4
     control_plane: false
     kubernetes:
@@ -94,7 +94,7 @@ nodes:
           - --node-ip=${nodes[2].public_ip}
 
   - hostname: fsn1-nd04.cxense.com
-    public_ip: 46.224.129.241
+    public_ip: 2.31.28.135
     private_ip: 10.0.0.5
     control_plane: false
     kubernetes:

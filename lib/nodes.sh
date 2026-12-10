@@ -39,6 +39,7 @@ function nodes_install_cluster() {
 function nodes_install_control_plane() {
     local nodes="$1"
     local nodes_count=$(echo "${nodes}" | yq length)
+    local main_hostname=$(manifest_read_yaml "[.nodes[] | select(.control_plane == true)] | .[0].hostname")
     local i
 
     for ((i=0; i<nodes_count; i++)); do
@@ -56,8 +57,8 @@ function nodes_install_control_plane() {
         kubernetes_install_binaries "${node}"
         kubernetes_kubeadm_upgrade "${node}"
 
-        # Only use the first control plane node for running the commands
-        if [[ "$i" == 0 ]]; then
+        # Only the main control plane node from the manifest initialises the cluster
+        if [[ "${hostname}" == "${main_hostname}" ]]; then
             kubernetes_kubeadm_control_plane_init "${node}"
             kubernetes_kubeadm_certs_renew "${node}"
         else
