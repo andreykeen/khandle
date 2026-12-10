@@ -8,8 +8,41 @@ function nodes_install_cluster() {
     local control_plane_nodes=""
     local worker_nodes=""
 
+    local main_hostname=$(manifest_read_yaml "[.nodes[] | select(.control_plane == true)] | .[0].hostname")
+    if [[ -z "${main_hostname}" || "${main_hostname}" == "null" ]]; then
+        print_status "error" "No control plane nodes are defined in the manifest"
+        exit 1
+    fi
+
+    # Every control plane node is a haproxy backend and a kubeadm join target, so each one needs an address
+    local control_planes_without_address=$(manifest_read_yaml ".nodes[] | select(.control_plane == true) | select(.kubernetes.apiserver_advertise_address == null or .kubernetes.apiserver_advertise_address == \"\") | .hostname")
+    if [[ -n "${control_planes_without_address}" ]]; then
+        print_status "error" "kubernetes.apiserver_advertise_address is not set for control plane node(s): $(echo ${control_planes_without_address})"
+        exit 1
+    fi
+
     if [[ -n "${specific_node_names}" ]]; then
         print_status "info" "Working with nodes: ${specific_node_names_list}"
+
+        # Every requested name must exactly match a hostname from the manifest
+        local manifest_hostnames=$(manifest_read_yaml ".nodes[].hostname")
+        local node_name
+        local main_is_selected="no"
+        for node_name in ${specific_node_names_list}; do
+            if ! grep -qxF -- "${node_name}" <<< "${manifest_hostnames}"; then
+                print_status "error" "Node '${node_name}' is not found in the manifest. Available nodes: $(echo ${manifest_hostnames})"
+                exit 1
+            fi
+            if [[ "${node_name}" == "${main_hostname}" ]]; then
+                main_is_selected="yes"
+            fi
+        done
+
+        # The main control plane node is not being applied, so it must already be running
+        if [[ "${main_is_selected}" == "no" ]]; then
+            local first_selected_node=$(manifest_read_yaml ".nodes[] | select(.hostname == \"${specific_node_names_list%% *}\")")
+            kubernetes_ensure_main_node_initialised "${first_selected_node}"
+        fi
 
         local nodes_select_string=""
         for node_name in ${specific_node_names_list}; do

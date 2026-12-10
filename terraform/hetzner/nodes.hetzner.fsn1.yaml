@@ -42,12 +42,12 @@ nodes:
 ### Control plane nodes
 ##########################################
   - hostname: fsn1-nd01.cxense.com
-    public_ip: 159.69.247.152
+    public_ip: 49.12.35.131
     private_ip: 10.0.0.2
     control_plane: true
     kubernetes:
       version: ${global.kubernetes_version}
-      apiserver_advertise_address: ${nodes[0].public_ip}
+      apiserver_advertise_address: ${this_node.public_ip}
       labels:
         node.kubernetes.io/instance-type: cpx22
         node.kubernetes.io/region: fsn1
@@ -58,52 +58,56 @@ nodes:
             memory: 1Gi
         kubelet_kubeadm_args:
           - --max-pods=200
-          - --node-ip=${nodes[0].public_ip}
+          - --node-ip=${this_node.public_ip}
+
+  - hostname: fsn1-nd02.cxense.com
+    public_ip: 159.69.253.231
+    private_ip: 10.0.0.3
+    control_plane: true
+    kubernetes:
+      version: ${global.kubernetes_version}
+      apiserver_advertise_address: ${this_node.public_ip}
+      labels:
+        node.kubernetes.io/instance-type: cpx22
+        node.kubernetes.io/region: fsn1
+        # node-role.kubernetes.io/worker: ""
+      kubelet:
+        kubelet_kubeadm_args:
+          - --max-pods=200
+          - --node-ip=${this_node.public_ip}
+
+  - hostname: fsn1-nd03.cxense.com
+    public_ip: 138.201.154.35
+    private_ip: 10.0.0.4
+    control_plane: true
+    kubernetes:
+      apiserver_advertise_address: ${this_node.public_ip}
+      version: ${global.kubernetes_version}
+      labels:
+        node.kubernetes.io/instance-type: cpx22
+        node.kubernetes.io/region: fsn1
+        # node-role.kubernetes.io/worker: ""
+      kubelet:
+        kubelet_kubeadm_args:
+          - --max-pods=200
+          - --node-ip=${this_node.public_ip}
 
 ##########################################
 ### Worker nodes
 ##########################################
-  - hostname: fsn1-nd02.cxense.com
-    public_ip: 88.198.77.244
-    private_ip: 10.0.0.3
-    control_plane: false
-    kubernetes:
-      version: ${global.kubernetes_version}
-      labels:
-        node.kubernetes.io/instance-type: cpx22
-        node.kubernetes.io/region: fsn1
-        node-role.kubernetes.io/worker: ""
-      kubelet:
-        kubelet_kubeadm_args:
-          - --max-pods=200
-          - --node-ip=${nodes[1].public_ip}
 
-  - hostname: fsn1-nd03.cxense.com
-    public_ip: 2.31.26.122
-    private_ip: 10.0.0.4
-    control_plane: false
-    kubernetes:
-      version: ${global.kubernetes_version}
-      labels:
-        node.kubernetes.io/instance-type: cpx22
-        node.kubernetes.io/region: fsn1
-        node-role.kubernetes.io/worker: ""
-      kubelet:
-        kubelet_kubeadm_args:
-          - --max-pods=200
-          - --node-ip=${nodes[2].public_ip}
 
-  - hostname: fsn1-nd04.cxense.com
-    public_ip: 2.31.28.135
-    private_ip: 10.0.0.5
-    control_plane: false
-    kubernetes:
-      version: ${global.kubernetes_version}
-      labels:
-        node.kubernetes.io/instance-type: cpx22
-        node.kubernetes.io/region: fsn1
-        node-role.kubernetes.io/worker: ""
-      kubelet:
-        kubelet_kubeadm_args:
-          - --max-pods=200
-          - --node-ip=${nodes[3].public_ip}
+  # - hostname: fsn1-nd04.cxense.com
+  #   public_ip: 49.12.3.213
+  #   private_ip: 10.0.0.5
+  #   control_plane: false
+  #   kubernetes:
+  #     version: ${global.kubernetes_version}
+  #     labels:
+  #       node.kubernetes.io/instance-type: cpx22
+  #       node.kubernetes.io/region: fsn1
+  #       node-role.kubernetes.io/worker: ""
+  #     kubelet:
+  #       kubelet_kubeadm_args:
+  #         - --max-pods=200
+  #         - --node-ip=${this_node.public_ip}
